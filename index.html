@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review New Radha Bridal Arts</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fdf8f5;
+      color: #2d1e1e;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #ffffff;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px 22px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(128, 24, 48, 0.1);
+      text-align: center;
+      border-top: 6px solid #801830;
+    }
+    .logo {
+      max-width: 130px;
+      height: auto;
+      margin: 0 auto 10px;
+      display: block;
+    }
+    p.sub {
+      font-size: 14px;
+      color: #666;
+      margin: 0 0 18px;
+    }
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 38px;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .star {
+      color: #ddd;
+      transition: transform 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .star.active {
+      color: #f5a623;
+      transform: scale(1.1);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .tag {
+      background: #f7ecee;
+      color: #801830;
+      border: 1px solid #e3c4cb;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tag.selected {
+      background: #801830;
+      color: #fff;
+      border-color: #801830;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #dcdcdc;
+      font-size: 14px;
+      line-height: 1.45;
+      box-sizing: border-box;
+      resize: none;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      background: #801830;
+      color: #fff;
+      border: none;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+    .btn-secondary {
+      background: #f3f3f3;
+      color: #333;
+      font-size: 13px;
+      padding: 10px;
+    }
+    .toast {
+      font-size: 13px;
+      color: #1e7e34;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="logo.png" alt="New Radha Bridal Arts Logo" class="logo" />
+    <p class="sub">Tap a star rating to auto-generate your review</p>
+
+    <div class="stars" id="stars">
+      <span class="star" data-val="1">★</span>
+      <span class="star" data-val="2">★</span>
+      <span class="star" data-val="3">★</span>
+      <span class="star" data-val="4">★</span>
+      <span class="star" data-val="5">★</span>
+    </div>
+
+    <div class="tags" id="tags">
+      <div class="tag selected" data-text="stunning bridal lehenga & ethnic collection">Bridal Lehengas</div>
+      <div class="tag" data-text="exquisite embroidery and fabric quality">Fabric & Work</div>
+      <div class="tag" data-text="perfect custom fitting and stitching">Custom Fitting</div>
+      <div class="tag" data-text="helpful and polite staff">Helpful Staff</div>
+      <div class="tag" data-text="great variety and reasonable prices">Great Prices</div>
+    </div>
+
+    <textarea id="reviewBox" placeholder="Tap a star above to generate a review..."></textarea>
+
+    <a id="reviewLink" class="btn" href="https://g.page/r/CcOt16EWxfE2EBM/review" target="_blank" rel="noopener noreferrer" onclick="copyOnly()">Copy Review & Open Google</a>
+    <button class="btn btn-secondary" onclick="generateReview()">↻ Write Another Option</button>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const GOOGLE_REVIEW_LINK = "https://g.page/r/CcOt16EWxfE2EBM/review";
+    document.getElementById("reviewLink").href = GOOGLE_REVIEW_LINK;
+
+    let currentRating = 5;
+    let variantIndex = 0;
+
+    const templates = {
+      5: [
+        "Had an amazing shopping experience at New Radha Bridal Arts in Nabha! Loved their {tags}. Highly recommended for bridal and wedding outfits.",
+        "Best bridal and ethnic wear showroom in Nabha! Very impressed with the {tags}. Will definitely visit again for family functions.",
+        "Wonderful collection at New Radha Bridal Arts. Everything stood out, especially their {tags}. Five stars!"
+      ],
+      4: [
+        "Great experience shopping at New Radha Bridal Arts, Nabha. Really liked their {tags}. Worth a visit for wedding shopping.",
+        "Very good variety of bridal outfits and suits at New Radha Bridal Arts, especially the {tags}."
+      ],
+      3: [
+        "Good collection at New Radha Bridal Arts in Nabha. Appreciated the {tags}, though there is room for a bit more variety.",
+        "Decent shopping experience at New Radha Bridal Arts. Liked the {tags}."
+      ],
+      2: [
+        "Visited New Radha Bridal Arts in Nabha. While I liked the {tags}, my overall experience could have been better."
+      ],
+      1: [
+        "Visited New Radha Bridal Arts in Nabha. Sharing my honest feedback regarding my recent visit."
+      ]
+    };
+
+    const stars = document.querySelectorAll(".star");
+    const tags = document.querySelectorAll(".tag");
+
+    stars.forEach(star => {
+      star.addEventListener("click", () => {
+        currentRating = parseInt(star.getAttribute("data-val"));
+        updateStars();
+        generateReview();
+      });
+    });
+
+    tags.forEach(tag => {
+      tag.addEventListener("click", () => {
+        tag.classList.toggle("selected");
+        generateReview();
+      });
+    });
+
+    function updateStars() {
+      stars.forEach(s => {
+        s.classList.toggle("active", parseInt(s.getAttribute("data-val")) <= currentRating);
+      });
+    }
+
+    function generateReview() {
+      const selected = Array.from(document.querySelectorAll(".tag.selected"))
+        .map(t => t.getAttribute("data-text"));
+      const tagPhrase = selected.length > 0 ? selected.join(" and ") : "bridal and ethnic wear collection";
+      const list = templates[currentRating] || templates;
+      const text = list[variantIndex % list.length].replace("{tags}", tagPhrase);
+      variantIndex++;
+      document.getElementById("reviewBox").value = text;
+    }
+
+    function copyOnly() {
+      const box = document.getElementById("reviewBox");
+      box.select();
+      box.setSelectionRange(0, 99999);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(box.value);
+      } else {
+        document.execCommand("copy");
+      }
+      document.getElementById("toast").innerText = "✓ Review copied! Paste it in the Google tab.";
+    }
+
+    updateStars();
+    generateReview();
+  </script>
+</body>
+</html>
