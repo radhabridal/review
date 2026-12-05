@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Review New Radha Bridal Arts</title>
   <style>
+    :root{--accent:#801830}
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #fdf8f5;
@@ -117,11 +118,23 @@
       margin-top: 8px;
       min-height: 18px;
     }
+  
+    .banner{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;min-height:16px}
+    .card{border-top-color:var(--accent)!important}
+    .tag{color:var(--accent)!important}
+    .tag.selected,.btn{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+    .btn-secondary{background:#f3f3f3!important;color:#333!important}
+    .gsign{margin:0 auto 14px;display:flex;justify-content:center}
+    .hello{font-size:14px;color:#444;margin:0 0 12px}
+    .hint{font-size:12px;color:#777;margin:0 0 10px}
   </style>
 </head>
 <body>
   <div class="card">
     <img src="logo.png" alt="New Radha Bridal Arts Logo" class="logo" />
+    <p class="banner" id="banner"></p>
+    <div class="gsign" id="gsign"></div>
+    <p class="hello" id="hello"></p>
     <p class="sub">Tap a star rating to auto-generate your review</p>
 
     <div class="stars" id="stars">
@@ -138,41 +151,108 @@
       <div class="tag" data-text="perfect custom fitting and stitching">Custom Fitting</div>
       <div class="tag" data-text="helpful and polite staff">Helpful Staff</div>
       <div class="tag" data-text="great variety and reasonable prices">Great Prices</div>
+      <div class="tag" data-text="beautiful range of sarees and suits">Sarees & Suits</div>
+      <div class="tag" data-text="wide choice for groom-side and family functions">Family Shopping</div>
+      <div class="tag" data-text="quick alterations and on-time delivery">On-time Delivery</div>
+      <div class="tag" data-text="elegant designs that suit every budget">Designs & Budget</div>
+      <div class="tag" data-text="warm welcome and patient guidance">Warm Welcome</div>
+      <div class="tag" data-text="trusted quality in the heart of Nabha">Trusted Quality</div>
     </div>
 
     <textarea id="reviewBox" placeholder="Tap a star above to generate a review..."></textarea>
 
     <a id="reviewLink" class="btn" href="https://g.page/r/CcOt16EWxfE2EBM/review" target="_blank" rel="noopener noreferrer" onclick="copyOnly()">Copy Review & Open Google</a>
     <button class="btn btn-secondary" onclick="generateReview()">↻ Write Another Option</button>
+    <p class="hint">Google will ask for the star rating. Tap your stars there, then paste (long-press, Paste) and Post.</p>
     <div class="toast" id="toast"></div>
   </div>
 
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
+    
+    // ---- OPTIONAL: paste your Google OAuth Client ID here to show "Sign in with Google" ----
+    const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_CLIENT_ID_HERE";
+
+    // ---- Seasonal theme: picks automatically from today's date ----
+    // Festival dates move every year (lunar calendar). Update the windows below once a year.
+    // Format: [startMonth, startDay, endMonth, endDay, accentColour, bannerText, phrase used in review]
+    const SEASONS = [
+      [1, 8, 1, 16, "#b8651b", "Lohri and Makar Sankranti wishes", "festive season"],
+      [2, 1, 3, 5, "#801830", "Wedding season, new bridal arrivals", "wedding season shopping"],
+      [3, 1, 3, 12, "#a63d6b", "Happy Holi from New Radha Bridal Arts", "festive season"],
+      [4, 8, 4, 16, "#8a6a00", "Happy Baisakhi", "festive season"],
+      [8, 15, 8, 30, "#7a2d5a", "Teej and Raksha Bandhan collection", "festive season"],
+      [10, 5, 10, 24, "#8c1d2f", "Karwa Chauth special collection", "Karwa Chauth shopping"],
+      [10, 25, 11, 15, "#9a6a12", "Wishing you a bright and happy Diwali", "Diwali shopping"],
+      [11, 16, 12, 31, "#801830", "Wedding season, bridal collection", "wedding season shopping"],
+      [1, 1, 1, 7, "#801830", "Happy New Year, wedding season", "wedding season shopping"]
+    ];
+    function pickSeason() {
+      const d = new Date(), m = d.getMonth() + 1, day = d.getDate(), v = m * 100 + day;
+      for (const s of SEASONS) if (v >= s[0]*100 + s[1] && v <= s[2]*100 + s[3]) return s;
+      return [0,0,0,0,"#801830","New Radha Bridal Arts, Nabha","bridal and ethnic wear shopping"];
+    }
+    const season = pickSeason();
+    document.documentElement.style.setProperty("--accent", season[4]);
+    document.getElementById("banner").textContent = season[5];
+
+    // ---- Google sign-in (name only, used to greet the customer) ----
+    function onGoogle(resp) {
+      try {
+        const p = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+        const first = (p.given_name || p.name || "").split(" ")[0];
+        if (first) document.getElementById("hello").textContent = "Welcome, " + first + ". Choose your stars and topics below.";
+        document.getElementById("gsign").style.display = "none";
+      } catch (e) {}
+    }
+    window.addEventListener("load", () => {
+      const box = document.getElementById("gsign");
+      if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.indexOf("PASTE_") === 0 || !window.google) { box.style.display = "none"; return; }
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle });
+      google.accounts.id.renderButton(box, { theme: "outline", size: "large", text: "signin_with" });
+    });
+
     const GOOGLE_REVIEW_LINK = "https://g.page/r/CcOt16EWxfE2EBM/review";
     document.getElementById("reviewLink").href = GOOGLE_REVIEW_LINK;
 
     let currentRating = 5;
-    let variantIndex = 0;
+    let variantIndex = Math.floor(Math.random() * 100);
 
     const templates = {
       5: [
         "Had an amazing shopping experience at New Radha Bridal Arts in Nabha! Loved their {tags}. Highly recommended for bridal and wedding outfits.",
         "Best bridal and ethnic wear showroom in Nabha! Very impressed with the {tags}. Will definitely visit again for family functions.",
-        "Wonderful collection at New Radha Bridal Arts. Everything stood out, especially their {tags}. Five stars!"
+        "Wonderful collection at New Radha Bridal Arts. Everything stood out, especially their {tags}. Five stars!",
+        "Bought my wedding outfit from New Radha Bridal Arts and could not be happier. The {tags} made the whole process easy and enjoyable.",
+        "Our entire family shopped here for the wedding and everyone found something they loved. Special mention for the {tags}. Highly recommended in Nabha.",
+        "Elegant designs, honest advice and a warm welcome. The {tags} are the reason I will keep coming back to New Radha Bridal Arts.",
+        "If you are looking for bridal wear in Nabha, start here. Loved the {tags}, and the team never rushed us.",
+        "Excellent experience from start to finish. The {tags} exceeded what we expected. Thank you, New Radha Bridal Arts!",
+        "Truly one of the best places for lehengas and wedding wear around Nabha. Impressed by the {tags}.",
+        "Very happy with my purchase. The {tags} were top class and the outfit fit perfectly on the wedding day.",
+        "Great showroom with a beautiful range for brides, grooms-side families and guests. Loved the {tags}.",
+        "Trusted shop for wedding shopping. The {tags} made us feel looked after. Five stars."
       ],
       4: [
         "Great experience shopping at New Radha Bridal Arts, Nabha. Really liked their {tags}. Worth a visit for wedding shopping.",
-        "Very good variety of bridal outfits and suits at New Radha Bridal Arts, especially the {tags}."
+        "Very good variety of bridal outfits and suits at New Radha Bridal Arts, especially the {tags}.",
+        "Good showroom for wedding and festive shopping. The {tags} stood out. Would visit again.",
+        "Nice collection and helpful service. I especially liked the {tags}. Recommended for bridal shopping in Nabha.",
+        "Happy with my visit to New Radha Bridal Arts. The {tags} were very good.",
+        "Lovely designs and a pleasant experience overall. Appreciated the {tags}."
       ],
       3: [
         "Good collection at New Radha Bridal Arts in Nabha. Appreciated the {tags}, though there is room for a bit more variety.",
-        "Decent shopping experience at New Radha Bridal Arts. Liked the {tags}."
+        "Decent shopping experience at New Radha Bridal Arts. Liked the {tags}.",
+        "Average to good experience. The {tags} were fine, and a few more options would make it better."
       ],
       2: [
-        "Visited New Radha Bridal Arts in Nabha. While I liked the {tags}, my overall experience could have been better."
+        "Visited New Radha Bridal Arts in Nabha. While I liked the {tags}, my overall experience could have been better.",
+        "The {tags} were okay, but I felt the service and options could be improved."
       ],
       1: [
-        "Visited New Radha Bridal Arts in Nabha. Sharing my honest feedback regarding my recent visit."
+        "Visited New Radha Bridal Arts in Nabha. Sharing my honest feedback regarding my recent visit.",
+        "My experience did not meet my expectations this time. I hope the team can look into it."
       ]
     };
 
@@ -205,7 +285,8 @@
         .map(t => t.getAttribute("data-text"));
       const tagPhrase = selected.length > 0 ? selected.join(" and ") : "bridal and ethnic wear collection";
       const list = templates[currentRating] || templates;
-      const text = list[variantIndex % list.length].replace("{tags}", tagPhrase);
+      let text = list[variantIndex % list.length].replace("{tags}", tagPhrase);
+      if (currentRating >= 4 && season[6] !== "bridal and ethnic wear shopping") text += " Perfect for " + season[6] + ".";
       variantIndex++;
       document.getElementById("reviewBox").value = text;
     }
