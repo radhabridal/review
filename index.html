@@ -172,7 +172,7 @@
       <p class="ny-t t1">New Year countdown</p>
       <div class="cd" id="nycd"><div><b id="cdD">0</b><span>Days</span></div><div><b id="cdH">0</b><span>Hrs</span></div><div><b id="cdM">0</b><span>Min</span></div><div><b id="cdS">0</b><span>Sec</span></div></div>
       <div class="t2"><div class="candles"><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div></div>
-      <p class="hny" id="hny">Happy New Year</p><p class="hsub">Wishing you a bright, beautiful year ahead. Thank you for being part of New Radha Bridal Arts.</p></div>
+      <p class="hny" id="hny">Happy New Year</p><p class="hsub">Wishing you a bright, beautiful year ahead. Thank you for being part of the New Radha Bridal Arts Family.</p></div>
     </div>
     <p class="banner" id="banner"></p>
     <div class="gsign" id="gsign"></div>
@@ -239,15 +239,18 @@
     document.getElementById("banner").textContent = season[5];
 
 
-    // ---- New Year theme. Active Dec 20 to Jan 7 (any year). Countdown before Jan 1, candles and decor from Jan 1. ----
+    // ---- New Year theme. Active Dec 10 to Jan 7 (any year). Countdown before Jan 1, candles and decor from Jan 1. ----
     // Preview any time: add ?ny=count (countdown), ?ny=new (Happy New Year) or ?ny=off to the page address.
     (function(){
       const q = (location.search.match(/[?&]ny=(\w+)/)||[])[1];
       const now = new Date(), y = now.getFullYear(), m = now.getMonth()+1, d = now.getDate();
-      let mode = "off", target, newYear;
-      if (m === 12 && d >= 20) { mode = "count"; target = new Date(y+1,0,1,0,0,0); newYear = y+1; }
+      // Countdown always runs to the real next 1 January (device local midnight), so it shows the true time left
+      // and never restarts or jumps back on a refresh.
+      const target = new Date(y+1,0,1,0,0,0);
+      let mode = "off", newYear = y+1;
+      if (m === 12 && d >= 10) { mode = "count"; newYear = y+1; }
       else if (m === 1 && d <= 7) { mode = "new"; newYear = y; }
-      if (q === "count") { mode = "count"; target = new Date(now.getTime() + (10*86400 + 5*3600 + 23*60 + 40)*1000); newYear = y+1; }
+      if (q === "count") { mode = "count"; newYear = (m === 1 ? y : y+1); }
       else if (q === "new") { mode = "new"; newYear = (m === 1 ? y : y+1); }
       else if (q === "off") mode = "off";
       if (mode === "off") return;
