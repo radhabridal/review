@@ -432,9 +432,14 @@
         function ensureSeed(){
           if (seeded || W < 60 || H < 40) return;
           seeded = true;
-          for (let i=0;i<(o.seed||2);i++){
-            burst(W*(o.x0 + Math.random()*(o.x1-o.x0)), H*(o.y0 + Math.random()*(o.y1-o.y0)));
-            const steps = 10 + Math.floor(Math.random()*26);
+          const spots = o.seeds || [];
+          const n = Math.max(o.seed||2, spots.length);
+          for (let i=0;i<n;i++){
+            const sp = spots[i];
+            const bx = sp ? sp[0] : o.x0 + Math.random()*(o.x1-o.x0);
+            const by = sp ? sp[1] : o.y0 + Math.random()*(o.y1-o.y0);
+            burst(W*bx, H*by);
+            const steps = (sp ? 26 : 10) + Math.floor(Math.random()*24);
             for (let k=0;k<steps;k++) step();
           }
         }
@@ -446,12 +451,12 @@
       }
 
       // fireworks inside the band at the top of the card (the showpiece)
-      if (band) makeSky(band, {seed:3, burst:56, speed:1.35, decay:0.013, dot:1.7, grav:0.012, light:78, stars:18,
-        rate:0.04, x0:0.13, x1:0.87, y0:0.3, y1:0.52});
+      if (band) makeSky(band, {seeds:[[0.27,0.44],[0.73,0.4],[0.5,0.52]], seed:3, burst:56, speed:1.35, decay:0.016, dot:1.7, grav:0.012, light:78, stars:18,
+        rate:0.06, x0:0.13, x1:0.87, y0:0.3, y1:0.52});
       // and across the page behind the card
       if (fx && !reduce) {
         fx.style.display = "block";
-        makeSky(fx, {seed:4, burst:60, speed:3.4, decay:0.0085, dot:2.1, grav:0.03, light:70, stars:80,
+        makeSky(fx, {seeds:[[0.18,0.16],[0.82,0.1],[0.5,0.3],[0.35,0.42]], seed:4, burst:60, speed:3.4, decay:0.0085, dot:2.1, grav:0.03, light:70, stars:80,
           rate:0.028, x0:0.05, x1:0.95, y0:0.05, y1:0.45});
       }
     })();
