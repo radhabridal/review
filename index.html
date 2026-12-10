@@ -167,7 +167,7 @@
     body.ny-on .brand-rule{background:linear-gradient(90deg,transparent,rgba(150,195,255,.9),transparent)}
     body.ny-on .brand-rule i{background:#a9cdff;box-shadow:0 0 12px rgba(120,180,255,.95)}
 
-    /* the night-sky band across the top of the card (no lettering in the middle) */
+    /* the night-sky band across the top of the card (New Year heading + countdown, nothing in the middle) */
     .ny{display:none;position:relative;margin:0 -22px 18px;border-radius:18px 18px 0 0;overflow:hidden;text-align:center;
       background:radial-gradient(120% 120% at 50% 118%, rgba(38,92,215,.55), transparent 62%),linear-gradient(180deg,#061436 0%,#040c26 100%);
       border-bottom:1px solid rgba(122,172,255,.34)}
@@ -178,6 +178,12 @@
     .ny-orn span{display:block;width:44px;height:1px;background:linear-gradient(90deg,transparent,rgba(160,200,255,.9))}
     .ny-orn span:last-child{background:linear-gradient(90deg,rgba(160,200,255,.9),transparent)}
     .ny-orn i{width:6px;height:6px;background:#bcd9ff;transform:rotate(45deg);box-shadow:0 0 12px rgba(130,185,255,.95)}
+    .nyt{display:none;margin:0 0 10px;line-height:1}
+    body.ny-count .ny .nyt{display:block}
+    .nyt .nyt-k{display:block;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#9cc0ff;margin:0 0 6px;text-shadow:0 0 12px rgba(110,170,255,.7)}
+    .nyt .nyt-y{display:block;font-family:Georgia,"Times New Roman",serif;font-size:31px;line-height:1;letter-spacing:.06em;
+      background:linear-gradient(92deg,#bfe0ff,#ffffff 45%,#8fbcff 78%,#bfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 0 14px rgba(110,170,255,.8))}
     .hny{display:none;font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.18;margin:0 0 4px;letter-spacing:.02em;
       background:linear-gradient(92deg,#bfe0ff,#ffffff 45%,#8fbcff 78%,#bfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
       filter:drop-shadow(0 0 14px rgba(110,170,255,.75))}
@@ -245,6 +251,7 @@
       <canvas class="ny-sky" id="nyband"></canvas>
       <div class="ny-in">
         <div class="ny-orn"><span></span><i></i><span></span></div>
+        <p class="nyt" id="nyt"><span class="nyt-k">New Year</span><span class="nyt-y" id="nyty">2027</span></p>
         <p class="hny" id="hny">Happy New Year 2027</p>
         <div class="cd" id="nycd"><div><b id="cdD">0</b><span>Days</span></div><div><b id="cdH">0</b><span>Hours</span></div><div><b id="cdM">0</b><span>Mins</span></div><div><b id="cdS">0</b><span>Secs</span></div></div>
         <div class="t2"><div class="candles"><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div><div class="candle"><i class="flame"></i></div></div><p class="hsub">Wishing you a bright, beautiful year ahead.<br />Thank you for being part of the New Radha Bridal Arts Family.</p></div>
@@ -333,7 +340,7 @@
 
 
     // ---- New Year theme. Active Dec 10 to Jan 7 (any year).
-    // Deep blue night sky with fireworks; the band at the top of the card carries the countdown, no lettering.
+    // Deep blue night sky with fireworks; the band at the top of the card carries the "New Year 2027" heading and the countdown.
     // Countdown before Jan 1, candles and the wish from Jan 1. Preview any time:
     // add ?ny=count (countdown), ?ny=new (Happy New Year) or ?ny=off to the page address.
     (function(){
@@ -352,9 +359,10 @@
       const body = document.body, fx = document.getElementById("nyfx"), band = document.getElementById("nyband");
       body.classList.add("ny-on", mode === "count" ? "ny-count" : "ny-new");
       document.documentElement.style.setProperty("--accent", "#3b7bff");
-      const bannerEl = document.getElementById("banner"), hnyEl = document.getElementById("hny");
+      const bannerEl = document.getElementById("banner"), hnyEl = document.getElementById("hny"), nytyEl = document.getElementById("nyty");
       function paint(){
         const c = (mode === "count");
+        nytyEl.textContent = newYear;
         bannerEl.textContent = c ? "Wedding season collection" : "Happy New Year " + newYear;
         if (!c) hnyEl.textContent = "Happy New Year " + newYear;
       }
