@@ -96,6 +96,8 @@
       line-height: 1.45;
       box-sizing: border-box;
       resize: none;
+      max-height: 260px;
+      overflow: auto;
       margin-bottom: 14px;
       font-family: inherit;
     }
@@ -431,6 +433,12 @@
       ]
     };
 
+    function fitReview(){
+      const box = document.getElementById("reviewBox");
+      box.style.height = "110px";
+      box.style.height = Math.min(Math.max(box.scrollHeight, 110), 260) + "px";
+    }
+
     const stars = document.querySelectorAll(".star");
     const tags = document.querySelectorAll(".tag");
 
@@ -464,6 +472,7 @@
       if (currentRating >= 4 && season[6] !== "bridal and ethnic wear shopping") text += " Perfect for " + season[6] + ".";
       variantIndex++;
       document.getElementById("reviewBox").value = text;
+      fitReview();
     }
 
     function copyOnly() {
